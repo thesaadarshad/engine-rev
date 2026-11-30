@@ -20,7 +20,7 @@ html,body{height:100%}
 body{margin:0;background:radial-gradient(ellipse at 50% 30%,#1a1f27,var(--bg) 70%);color:var(--lcd);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;place-items:center;padding:20px;outline:none;user-select:none;-webkit-user-select:none}
 .wrap{width:min(720px,100%);display:grid;gap:18px}
 .cluster{position:relative;background:linear-gradient(180deg,#191d23,#101317);border:1px solid var(--edge);border-radius:28px;padding:44px clamp(16px,4vw,36px) 20px;box-shadow:0 30px 60px #0008,inset 0 1px 0 #ffffff10}
-.top{position:absolute;left:16px;right:14px;top:12px;display:flex;align-items:center;gap:12px}
+.top{position:absolute;left:16px;right:14px;top:12px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
 .lamps{display:flex;gap:4px;align-items:center}
 .lamp{display:inline-grid;place-items:center;width:24px;height:24px;color:var(--lc,var(--amber));opacity:.12;transition:opacity .1s}
 .lamp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -38,11 +38,12 @@ body{margin:0;background:radial-gradient(ellipse at 50% 30%,#1a1f27,var(--bg) 70
 .abar{flex:1;height:8px;border-radius:5px;background:#0c0e11;border:1px solid var(--edge);overflow:hidden;position:relative}
 .abar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--lcd)}
 .abar i.warn{background:var(--amber)}.abar i.bad{background:var(--red)}
+.odo{min-width:12ch}.trip{min-width:11ch;text-align:right}
 .odo,.trip{font-family:Orbitron,monospace;font-size:13px;font-variant-numeric:tabular-nums;color:var(--lcd);white-space:nowrap}
 .trip{background:none;border:1px solid transparent;border-radius:8px;padding:4px 6px;cursor:pointer}
 .trip:hover{border-color:var(--edge)}.trip:focus-visible{outline:2px solid var(--glow)}
 @media (max-width:560px){.aux{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.msg{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--red);opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg{text-align:center;font-size:13px;font-weight:600;color:var(--red);opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msg.on{opacity:1}
 .tbtn{min-height:32px;padding:4px 10px;border-radius:10px;border:1px solid var(--edge);background:#0c0e11;color:var(--dim);font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .tbtn:focus-visible{outline:2px solid var(--glow)}
@@ -56,7 +57,10 @@ body{margin:0;background:radial-gradient(ellipse at 50% 30%,#1a1f27,var(--bg) 70
 .bar{margin-top:22px;height:10px;border-radius:6px;background:#0c0e11;border:1px solid var(--edge);overflow:hidden;position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#3fa9f5,#8fd3ff 60%,var(--amber) 80%,var(--red))}
 .bar b{position:absolute;top:0;bottom:0;left:calc(7000/8000*100%);right:0;background:#ff3b3b22;border-left:1px solid var(--red)}
-.timer{margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;padding-top:14px;border-top:1px solid var(--edge)}
+.timer{margin-top:16px;display:grid;grid-template-columns:minmax(0,1.3fr) 130px minmax(0,1fr) minmax(0,1fr);align-items:baseline;gap:6px 16px;padding-top:14px;border-top:1px solid var(--edge)}
+.timer>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer .t{text-align:right}
+.timer .best:last-child{text-align:right}
 .timer .lbl{color:var(--dim);font-size:13px;font-weight:600}
 .timer .t{font-family:Orbitron,monospace;font-weight:500;font-size:22px;font-variant-numeric:tabular-nums}
 .timer .t.live{color:var(--amber)}.timer .t.pb{color:var(--green)}
@@ -72,6 +76,7 @@ body{margin:0;background:radial-gradient(ellipse at 50% 30%,#1a1f27,var(--bg) 70
 .hcard .hint{margin:18px 0 0;text-align:left}
 .hfoot{color:var(--dim);font-size:12px;margin:12px 0 0}
 kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;padding:2px 7px}
+.ctrl,.ctrl *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .ctrl{display:grid;grid-template-columns:minmax(86px,1fr) minmax(0,3.2fr);gap:14px;align-items:stretch;-webkit-touch-callout:none}
 .shifter{display:grid;grid-template-rows:1fr auto 1fr;gap:8px;padding:12px;border-radius:18px;background:linear-gradient(180deg,#121519,#0a0b0d);border:1px solid var(--edge)}
 .sbtn{min-height:64px;border-radius:14px;border:1px solid #2c323b;background:linear-gradient(180deg,#252a32,#171b21);color:var(--lcd);font:800 22px Orbitron,monospace;touch-action:none;display:grid;place-items:center;align-content:center;gap:2px;line-height:1;cursor:pointer;box-shadow:0 4px 0 #050607}
@@ -123,8 +128,9 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
 #ana .gear-a{font:800 46px Orbitron,monospace;fill:var(--amber)}
 #ana .spd-a{font:800 30px Orbitron,monospace;fill:#f2f5f8}
 #shiftLamp{transition:opacity .05s}
-.rate{font:800 13px Orbitron,monospace;letter-spacing:.5px;opacity:0;transition:opacity .25s;white-space:nowrap}
-.rate.on{opacity:1}.rate.perfect{color:var(--green)}.rate.good{color:var(--amber)}.rate.early,.rate.late{color:var(--red)}
+.rate{position:absolute;left:50%;top:40px;z-index:3;transform:translateX(-50%) scale(.85);font:800 14px Orbitron,monospace;letter-spacing:.5px;white-space:nowrap;
+  padding:7px 16px;border-radius:999px;border:1px solid currentColor;background:#07090ce6;box-shadow:0 6px 18px #000a;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.rate.on{opacity:1;transform:translateX(-50%) scale(1)}.rate.perfect{color:var(--green)}.rate.good{color:var(--amber)}.rate.early,.rate.late{color:var(--red)}
 .dyno{background:linear-gradient(180deg,#171a20,#0f1216);border:1px solid var(--edge);border-radius:22px;padding:16px clamp(14px,3vw,24px);box-shadow:0 20px 40px #0006}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .dhead b{font:700 16px Inter,sans-serif}.dhead span{color:var(--dim);font-size:13px;margin-left:8px}
@@ -134,7 +140,14 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
 .dpeaks{margin-top:8px;color:var(--dim);font-size:13px;line-height:1.5}
 .dpeaks b{color:var(--lcd);font-family:Orbitron,monospace;font-weight:500}
 .hint{text-align:center;color:var(--dim);font-size:13px}
-@media (max-width:480px){.lamp{width:20px}.lamp svg{width:17px;height:17px}.top{gap:8px}}
+@media (max-width:480px){.lamp{width:20px}.lamp svg{width:17px;height:17px}}
+@media (max-width:560px){
+  .cluster{padding-top:88px}
+  .top{grid-template-columns:minmax(0,1fr);gap:6px}
+  .msg{text-align:left;white-space:normal;height:34px;line-height:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .rate{top:28px}
+  .timer{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
 </style>
 </head>
 <body tabindex="0">
@@ -270,7 +283,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
   const S={v:0,rpm:0,shown:0,crank:0,gear:0,thr:0,gas:false,brk:false,clutchKey:false,c:0,locked:false,
-           running:false,turbo:false,valve:'bov',spoolSlow:0,squeal:0,boost:0,bovArmed:false,temp:62,cut:0,shiftCut:0,manual:store.get('es-mode')!=='auto',pop:0,liftArmed:false,simT:0};
+           running:false,turbo:false,valve:'bov',spoolSlow:0,squeal:0,boost:0,bovArmed:false,temp:62,cut:0,shiftCut:0,manual:store.get('es-mode')==='manual',pop:0,liftArmed:false,simT:0};
   const num=(k,d)=>{const v=parseFloat(store.get(k));return isNaN(v)?d:v;};
   Object.assign(S,{ign:false,sweep:0,celT:0,fuel:clamp(num('es-fuel',0.75),0,1),odo:num('es-odo',0),trip:num('es-trip',0),
     overheat:false,hotWarned:false,lowFuelWarned:false,refuel:false,limH:0,matchPending:false});
@@ -910,24 +923,25 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   const fuelFill=$('fuelFill'),tempFill=$('tempFill'),odoEl=$('odo'),tripEl=$('tripV');
   let saveT=0;
   const ease=t=>t*t*(3-2*t);
+  const setText=(el,v)=>{v=String(v);if(el.textContent!==v)el.textContent=v;};
   function draw(dt){
     S.shown+=(S.rpm-S.shown)*Math.min(1,dt*16);
     // ignition-on needle sweep: 0 -> max -> 0 over one second
     const sw=S.sweep>0?(p=>ease(p<0.5?p*2:(1-p)*2))(1-S.sweep/1.0):null;
     const bulb=S.sweep>0||S.crank>0;
     if(sw!==null){
-      spdEl.textContent='888';rpmEl.textContent='8888';gearEl.textContent='8';
+      setText(spdEl,'888');setText(rpmEl,'8888');setText(gearEl,'8');
       fill.style.width=sw*100+'%';rpmEl.classList.remove('off','hot');
     }else{
-      spdEl.textContent=Math.round(S.v);
-      rpmEl.textContent=Math.round(S.shown/10)*10;
+      setText(spdEl,Math.round(S.v));
+      setText(rpmEl,Math.round(S.shown/10)*10);
       rpmEl.classList.toggle('hot',S.shown>=LIMIT-150);
       rpmEl.classList.toggle('off',!S.running);
-      gearEl.textContent=S.gear===0?'N':S.gear;
+      setText(gearEl,S.gear===0?'N':S.gear);
       fill.style.width=Math.min(100,S.shown/MAXRPM*100)+'%';
     }
     clusterEl.classList.toggle('dim',!S.ign);
-    sGearEl.textContent=gearEl.textContent;pCltEl.classList.toggle('off',!S.manual);
+    setText(sGearEl,gearEl.textContent);pCltEl.classList.toggle('off',!S.manual);
     const blinkSlow=(S.simT*3|0)%2;
     brkLamp.classList.toggle('on',bulb||S.brk);
     cltLamp.classList.toggle('on',bulb||(S.manual&&S.c>0.5));
@@ -941,23 +955,23 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     const fF=sw!==null?sw:S.fuel,tF=sw!==null?sw:clamp((S.temp-50)/80,0,1);
     fuelFill.style.width=fF*100+'%';fuelFill.className=sw===null&&S.fuel<0.15?'warn':'';
     tempFill.style.width=tF*100+'%';tempFill.className=sw!==null?'':S.temp>118?'bad':S.temp>110?'warn':'';
-    odoEl.textContent=String(Math.floor(S.odo)).padStart(6,'0');
-    tripEl.textContent=S.trip.toFixed(1);
+    setText(odoEl,String(Math.floor(S.odo)).padStart(6,'0'));
+    setText(tripEl,S.trip.toFixed(1));
     if((saveT+=dt)>1){saveT=0;store.set('es-fuel',S.fuel.toFixed(4));store.set('es-odo',S.odo.toFixed(3));store.set('es-trip',S.trip.toFixed(3));}
     if(msgT>0&&msgT!==Infinity&&(msgT-=dt)<=0)msg.classList.remove('on');
     // pops
     if(S.pop>0){S.pop-=dt;if(Math.random()<dt*14)pop();}
     // timer
-    if(T.on){tVal.textContent=(S.simT-T.t0).toFixed(2)+' s';tVal.className='t live';tLbl.textContent='0–100 km/h · go!';}
+    if(T.on){setText(tVal,(S.simT-T.t0).toFixed(2)+' s');tVal.className='t live';setText(tLbl,'0–100 km/h · go!');}
     else{
-      tVal.textContent=T.last===null?'–.–– s':T.last.toFixed(2)+' s';
+      setText(tVal,T.last===null?'–.–– s':T.last.toFixed(2)+' s');
       tVal.className='t'+(T.pb?' pb':'');
-      tLbl.textContent='0–100 km/h · '+(T.armed?'ready':T.pb?'new best!':'stop to reset');
+      setText(tLbl,'0–100 km/h · '+(T.armed?'ready':T.pb?'new best!':'stop to reset'));
     }
-    tBest.textContent=T.best===null?'–.––':T.best.toFixed(2);
-    shScoreEl.textContent=SR.n?Math.round(SR.sum/SR.n)+' ('+SR.n+')':'–';
+    setText(tBest,T.best===null?'–.––':T.best.toFixed(2));
+    setText(shScoreEl,SR.n?Math.round(SR.sum/SR.n)+' ('+SR.n+')':'–');
     if(rateT>0&&(rateT-=dt)<=0)rateEl.classList.remove('on');
-    if(D.active&&S.gear===0)gearEl.textContent='4';
+    if(D.active&&S.gear===0)setText(gearEl,'4');
     if(!dynoEl.hidden&&D.dirty){D.dirty=false;drawDyno();}
     const bst=$('bstRow');bst.hidden=!S.turbo;
     if(S.turbo){
@@ -972,8 +986,8 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
       vShown+=(S.v-vShown)*Math.min(1,dt*10);
       nSpd.setAttribute('transform',`rotate(${ang(sw!==null?sw:Math.min(vShown,300)/300)} ${SC.cx} ${SC.cy})`);
       nRpm.setAttribute('transform',`rotate(${ang(sw!==null?sw:Math.min(S.shown,MAXRPM)/MAXRPM)} ${TC.cx} ${TC.cy})`);
-      aSpd.textContent=Math.round(S.v);
-      aGear.textContent=S.gear===0?'N':S.gear;
+      setText(aSpd,Math.round(S.v));
+      setText(aGear,S.gear===0?'N':S.gear);
       const sh=S.running&&S.shown>LIMIT-500;
       shiftLamp.setAttribute('opacity',sh?(S.shown>LIMIT-150&&(S.simT*10|0)%2?0.25:1):0);
     }
@@ -986,7 +1000,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
       cBstG.setAttribute('opacity',S.turbo?1:0.35);cBstOff.setAttribute('opacity',S.turbo?0:1);
       cBst.setAttribute('opacity',S.turbo||sw!==null?1:0.35);
       cBst.setAttribute('transform',`rotate(${ang(sw!==null?sw:(clamp(S.boost,-1,1.5)+1)/2.5)} ${CB.cx} ${CB.cy})`);
-      cGear.textContent=sw!==null?'8':D.active&&S.gear===0?'4':S.gear===0?'N':S.gear;
+      setText(cGear,sw!==null?'8':D.active&&S.gear===0?'4':S.gear===0?'N':S.gear);
       rollDrum(odoD,S.odo*10);rollDrum(trpD,S.trip*10);
     }
     if(chrome){
@@ -995,8 +1009,8 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
       tBst.setAttribute('transform',`rotate(${ang(sw!==null?sw:(clamp(S.boost,-1,1.5)+1)/2.5)} ${TB.cx} ${TB.cy})`);
       tTmp.setAttribute('transform',`rotate(${ang(tF)} ${TW.cx} ${TW.cy})`);
       tBstDial.setAttribute('opacity',S.turbo?1:0.35);tBstOff.setAttribute('opacity',S.turbo?0:1);
-      tSpd.textContent=Math.round(S.v);
-      tGear.textContent=S.gear===0?'N':S.gear;
+      setText(tSpd,Math.round(S.v));
+      setText(tGear,S.gear===0?'N':S.gear);
       const n=sw!==null?sw*LEDN:S.running?clamp((S.shown-(LIMIT-2500))/2300*LEDN,0,LEDN):0,flash=S.running&&S.shown>LIMIT-150;
       const blink=(S.simT*12|0)%2;
       ledEls.forEach((el,i)=>el.setAttribute('fill',flash?(blink?'#ff2a2a':'#1a1e24'):(i<n?el.dataset.c:'#1a1e24')));
