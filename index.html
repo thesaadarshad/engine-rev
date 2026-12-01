@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Engine Sim Cluster - V3</title>
+<title>Engine Sim Cluster - V4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Saira+Condensed:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -692,6 +692,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   }
 
   const MODES=['digital','analog','chrome','classic'];
+  if(store.get('es-meter-v')!=='2'){store.set('es-meter','classic');store.set('es-meter-v','2');}   // one-time switch to the new default
   let meter=MODES.includes(store.get('es-meter'))?store.get('es-meter'):'classic',analog=false,chrome=false,classic=false;
   function setMeter(m){
     meter=m;analog=m==='analog';chrome=m==='chrome';classic=m==='classic';
