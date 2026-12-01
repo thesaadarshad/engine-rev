@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Engine Sim Cluster - V4</title>
+<title>Engine Sim Cluster - V5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Saira+Condensed:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -119,11 +119,15 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
 .tools .tbtn small{font:600 10px Inter,sans-serif;color:var(--dim)}
 .tools .tbtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [hidden]{display:none!important}
-#ana>svg,#trk>svg,#cls>svg{display:block;width:100%;height:auto;overflow:visible}
+#ana>svg,#trk>svg,#cls>svg,#sport>svg{display:block;width:100%;height:auto;overflow:visible}
 .cnum{font:700 25px 'Saira Condensed',Inter,sans-serif;fill:#141414}
 .clbl{font:600 12px 'Saira Condensed',Inter,sans-serif;fill:#3a3a3a;letter-spacing:.6px}
 .cdrum{font:600 12px 'Saira Condensed',Inter,sans-serif}
 .cgear{font:800 24px Orbitron,monospace;fill:#ffb020}
+.znum{font:700 16px 'Saira Condensed',Inter,sans-serif}
+.zlcd{font:700 15px Orbitron,monospace;fill:#3a1400}
+.zalt{font:700 13px 'Saira Condensed',Inter,sans-serif;fill:#3a1400;letter-spacing:.6px}
+.zwarn{font:700 13px 'Saira Condensed',Inter,sans-serif;letter-spacing:.8px}
 #ana .num-l,#trk .num-l{font:700 22px 'Saira Condensed',Inter,sans-serif;fill:#f2f5f8}
 #ana .lbl-s,#trk .lbl-s{font:500 13px 'Saira Condensed',Inter,sans-serif;fill:#8a94a3;letter-spacing:.5px}
 .gear-t{font:800 34px Orbitron,monospace;fill:#7fd4ff}
@@ -158,7 +162,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   <div class="tools">
     <button class="pwr" id="pwr" aria-label="Engine start / stop">ENGINE<br>START<small>STOP</small></button>
     <button class="tbtn" id="engine"><small>Engine</small><span>Inline-4</span></button>
-    <button class="tbtn" id="meter"><small>Meter</small><span>Classic</span></button>
+    <button class="tbtn" id="meter"><small>Meter</small><span>Sport</span></button>
     <button class="tbtn" id="turbo"><small>Turbo</small><span>Off</span></button>
     <button class="tbtn" id="mode"><small>Clutch</small><span>Auto</span></button>
     <button class="tbtn" id="refuel"><small>Fuel</small><span>Refuel</span></button>
@@ -194,6 +198,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     <div id="ana" hidden></div>
     <div id="trk" hidden></div>
     <div id="cls" hidden></div>
+    <div id="sport" hidden></div>
     <div class="timer">
       <span class="lbl" id="tLbl">0–100 km/h · ready</span>
       <span class="t" id="tVal">–.–– s</span>
@@ -302,6 +307,19 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   function say(text,secs,good){msg.textContent=text;msg.classList.add('on');msg.classList.toggle('good',!!good);msgT=secs;}
   const clusterEl=document.querySelector('.cluster');
   function shake(){clusterEl.classList.remove('shake');void clusterEl.offsetWidth;clusterEl.classList.add('shake');}
+  let buzzEl=null;
+  const calmMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function revBuzz(){
+    const el=sport?$('sport'):analog?$('ana'):chrome?$('trk'):classic?$('cls'):$('digi');
+    if(buzzEl&&buzzEl!==el){buzzEl.style.transform='';buzzEl=null;}
+    const span=1400,hot=S.running&&S.sweep<=0&&S.shown>LIMIT-span;
+    if(!hot||calmMotion){if(el.style.transform)el.style.transform='';return;}
+    const k=Math.min(1,(S.shown-(LIMIT-span))/span);
+    const amp=0.22+k*0.7,w=78+k*46;
+    const x=Math.sin(S.simT*w)*amp,y=Math.sin(S.simT*w*1.17+1.3)*amp*0.4;
+    el.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;
+    buzzEl=el;
+  }
 
   // ---------- sound ----------
     // Firing-pulse engine synth. Self-contained (it is also sent to an AudioWorklet as text).
@@ -691,12 +709,133 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     });
   }
 
-  const MODES=['digital','analog','chrome','classic'];
-  if(store.get('es-meter-v')!=='2'){store.set('es-meter','classic');store.set('es-meter-v','2');}   // one-time switch to the new default
-  let meter=MODES.includes(store.get('es-meter'))?store.get('es-meter'):'classic',analog=false,chrome=false,classic=false;
+  // ---------- sport meter: silver bezels, orange needles, center tach ----------
+  const ZS={cx:156,cy:188,r:136},ZT={cx:432,cy:176,r:154},ZB={cx:736,cy:88,r:58},ZF={cx:670,cy:252,r:50},ZH={cx:802,cy:252,r:50};
+  let sSpd,sRpm,sFuel,sTmp,sBst,sBstScale,sBstHub,zGear,sOdo,sTrip,sAlert,sLcd,sBrk,sOil,sBat;
+  function zRing(cx,cy,r,face){
+    const [x1,y1]=pt(cx,cy,r+12,208),[x2,y2]=pt(cx,cy,r+12,332);
+    return `<circle cx="${cx}" cy="${cy+3}" r="${r+14}" fill="#000" opacity=".45"/>
+      <circle cx="${cx}" cy="${cy}" r="${r+14}" fill="url(#zbezel)"/>
+      <circle cx="${cx}" cy="${cy}" r="${r+14}" fill="none" stroke="#fff" stroke-width="1.3" stroke-opacity=".8"/>
+      <path d="M${x1} ${y1}A${r+12} ${r+12} 0 0 1 ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${cy}" r="${r+6}" fill="#070707"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${face==='blue'?'url(#zblue)':'url(#zface)'}" stroke="#050505" stroke-width="2"/>`;
+  }
+  function zNeedle(id,cx,cy,r,w,tail){
+    const len=r-15;
+    return `<g id="${id}" filter="url(#znglow)"><polygon points="${cx-tail},${cy-w} ${cx+len*0.16},${cy-w*0.72} ${cx+len},${cy-0.7} ${cx+len},${cy+0.7} ${cx+len*0.16},${cy+w*0.72} ${cx-tail},${cy+w}" fill="#ff4a0e"/>
+      <polygon points="${cx-tail*0.1},${cy-w*0.2} ${cx+len*0.86},${cy-0.28} ${cx+len*0.86},${cy+0.28} ${cx-tail*0.1},${cy+w*0.2}" fill="#ffd0ae"/></g>`;
+  }
+  function zHub(cx,cy,hr){
+    return `<circle cx="${cx}" cy="${cy}" r="${hr}" fill="#101010" stroke="#3a3a3a" stroke-width="1.4"/><circle cx="${cx}" cy="${cy}" r="${hr*0.34}" fill="#ff4a0e"/>`;
+  }
+  function zTicks(o){
+    const {cx,cy,r,max,major,minor,red,fs,lr}=o,min=o.min||0,F=v=>(v-min)/(max-min),steps=Math.round((max-min)/minor),step=o.step||major;
+    let g=red!=null?`<path d="${band(cx,cy,r-16,r-2,ang(F(red)),ang(1))}" fill="#d10b0b"/>`:'';
+    for(let i=0;i<=steps;i++){
+      const v=min+i*minor,isMaj=Math.abs((v-min)/major-Math.round((v-min)/major))<1e-4,isLab=Math.abs(v/step-Math.round(v/step))<1e-3,a=ang(F(v));
+      const [x1,y1]=pt(cx,cy,r-(isMaj?18:9),a),[x2,y2]=pt(cx,cy,r-3,a);
+      g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f4f4f4" stroke-width="${isMaj?2.7:1.1}"/>`;
+      if(isLab){
+        const hot=red!=null&&v+1e-6>=red,[tx,ty]=pt(cx,cy,r-lr,a);
+        g+=`<text class="znum" x="${tx}" y="${ty+fs*0.34}" text-anchor="middle" fill="${hot?'#ff2a2a':'#f5f5f5'}" style="font-size:${fs}px">${o.fmt(v)}</text>`;
+      }
+    }
+    return g;
+  }
+  function zMph(cx,cy,r){
+    const R=r-70,max=320,[xa,ya]=pt(cx,cy,R,ang(0)),[xb,yb]=pt(cx,cy,R,ang(1));
+    let g=`<path d="M${xa} ${ya}A${R} ${R} 0 1 1 ${xb} ${yb}" fill="none" stroke="#ff3d22" stroke-width="1.15"/>`;
+    for(let mph=0;mph<=200;mph+=20){
+      const kmh=mph*1.60934;if(kmh>max)break;
+      const a=ang(kmh/max),[x1,y1]=pt(cx,cy,R-8,a),[x2,y2]=pt(cx,cy,R-1,a);
+      g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff4a2a" stroke-width="1.4"/>`;
+      if(mph){const [tx,ty]=pt(cx,cy,R-18,a);
+        g+=`<text class="znum" x="${tx}" y="${ty+3}" text-anchor="middle" fill="#ff3c1c" style="font-size:10px">${mph}</text>`;}
+    }
+    return g;
+  }
+  function zMini(o){
+    const {cx,cy,r,min,max,red0,red1,labels,icon,id}=o,F=v=>(v-min)/(max-min);
+    let g=zRing(cx,cy,r,'black');
+    g+=`<circle cx="${cx}" cy="${cy}" r="${r-1}" fill="none" stroke="#ff7424" stroke-width="1.5" opacity=".28"/>`;
+    if(red0!=null)g+=`<path d="${band(cx,cy,r-12,r-2,ang(F(red0)),ang(F(red1)))}" fill="#d10b0b"/>`;
+    for(let i=0;i<=8;i++){
+      const a=ang(i/8),maj=i%2===0,[x1,y1]=pt(cx,cy,r-(maj?12:7),a),[x2,y2]=pt(cx,cy,r-3,a);
+      g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff9a48" stroke-width="${maj?2.1:1.1}" stroke-linecap="round"/>`;
+    }
+    labels.forEach(([v,t])=>{const [x,y]=pt(cx,cy,r*0.58,ang(F(v)));
+      g+=`<text class="znum" x="${x}" y="${y+5}" text-anchor="middle" fill="#ffb27a" style="font-size:16px">${t}</text>`;});
+    g+=icon+zNeedle(id,cx,cy,r,3.2,16)+zHub(cx,cy,8);
+    return g;
+  }
+  function zIcon(cx,cy,kind){
+    const g=`<g transform="translate(${cx-9},${cy+12}) scale(.64)" fill="none" stroke="#ff8a3c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">`;
+    return kind==='fuel'?g+`<path d="M5 20V5h8v15"/><path d="M4 20h10"/><path d="M7 8h4v3H7z"/><path d="M13 10h2l2 2v5a1.5 1.5 0 0 0 3 0v-7l-3-3"/></g>`
+      :g+`<path d="M12 3v10"/><circle cx="12" cy="16.2" r="2.7" fill="#ff8a3c" stroke="none"/><path d="M12 6.5h3.2M12 9.2h3.2"/></g>`;
+  }
+  function buildSport(){
+    const lx=ZT.cx-58,ly=ZT.cy+66,lw=116,lh=66;
+    let boost=`<g id="sBstScale">`;
+    for(let i=0;i<=6;i++){
+      const a=ang(i/6),maj=i%2===0,[x1,y1]=pt(ZB.cx,ZB.cy,ZB.r-(maj?13:7),a),[x2,y2]=pt(ZB.cx,ZB.cy,ZB.r-3,a);
+      boost+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e7f1ff" stroke-width="${maj?2:1}" stroke-linecap="round"/>`;
+    }
+    boost+=`<text class="znum" x="${ZB.cx}" y="${ZB.cy+ZB.r*0.5}" text-anchor="middle" fill="#d7e6ff" style="font-size:10px;letter-spacing:1.1px">BOOST</text></g>`;
+    const brow='M 0 86 C 0 40 78 16 168 10 C 280 2 348 -12 432 -14 C 530 -12 640 0 736 -2 C 812 0 880 28 880 70';
+    $('sport').innerHTML=`<svg viewBox="0 -28 880 396" role="img" aria-label="Sport cluster: speedometer, tachometer, boost, fuel and temperature">
+      <defs>
+        <radialGradient id="zface" cx="40%" cy="36%" r="68%"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".5" stop-color="#161616"/><stop offset="1" stop-color="#050505"/></radialGradient>
+        <radialGradient id="zblue" cx="38%" cy="34%" r="72%"><stop offset="0" stop-color="#5b97ff"/><stop offset=".42" stop-color="#1848c4"/><stop offset="1" stop-color="#06122e"/></radialGradient>
+        <linearGradient id="zbezel" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".16" stop-color="#d5d8dc"/><stop offset=".4" stop-color="#8e949b"/><stop offset=".52" stop-color="#f5f6f7"/><stop offset=".68" stop-color="#5e646b"/><stop offset=".86" stop-color="#c8ccd0"/><stop offset="1" stop-color="#8a9096"/></linearGradient>
+        <linearGradient id="zlcdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb20a"/><stop offset=".6" stop-color="#ff8a00"/><stop offset="1" stop-color="#e25a00"/></linearGradient>
+        <linearGradient id="zpod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14181e"/><stop offset=".22" stop-color="#070809"/><stop offset="1" stop-color="#070809"/></linearGradient>
+        <filter id="znglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="zwglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path fill="url(#zpod)" d="${brow} L 880 346 C 880 362 862 368 842 368 L 38 368 C 18 368 0 362 0 346 Z"/>
+      <path d="${brow}" fill="none" stroke="#050608" stroke-width="9" stroke-linecap="round"/>
+      <path d="${brow}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.5" stroke-linecap="round"/>
+      ${zRing(ZS.cx,ZS.cy,ZS.r,'black')}
+      ${zTicks({...ZS,max:320,major:20,minor:10,step:40,fs:17,lr:46,fmt:v=>v})}
+      ${zMph(ZS.cx,ZS.cy,ZS.r)}
+      <text class="znum" x="${ZS.cx}" y="${ZS.cy+58}" text-anchor="middle" fill="#f0f0f0" style="font-size:14px;letter-spacing:1px">km/h</text>
+      <text class="znum" x="${ZS.cx}" y="${ZS.cy+73}" text-anchor="middle" fill="#ff4424" style="font-size:11px;letter-spacing:.8px">mph</text>
+      ${zNeedle('sSpd',ZS.cx,ZS.cy,ZS.r,6.2,28)}
+      ${zHub(ZS.cx,ZS.cy,16)}
+      ${zRing(ZT.cx,ZT.cy,ZT.r,'black')}
+      ${zTicks({...ZT,max:MAXRPM,major:1000,minor:250,red:LIMIT,fs:28,lr:40,fmt:v=>v/1000})}
+      <text class="znum" x="${ZT.cx}" y="${ZT.cy-ZT.r*0.28}" text-anchor="middle" fill="#e6e6e6" style="font-size:12px;letter-spacing:.5px">RPM×1000</text>
+      ${zNeedle('sRpm',ZT.cx,ZT.cy,ZT.r,6.6,30)}
+      ${zHub(ZT.cx,ZT.cy,17)}
+      <g id="sLcd" opacity="0.14">
+        <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="2" fill="url(#zlcdg)" stroke="#9a3e00" stroke-width="1"/>
+        <rect x="${lx}" y="${ly+lh-24}" width="${lw}" height="24" fill="#ff9d1c"/>
+        <text id="zGear" class="zlcd" x="${lx+8}" y="${ly+30}" style="font-size:26px">N</text>
+        <text id="sOdo" class="znum" x="${lx+lw-8}" y="${ly+20}" text-anchor="end" fill="#3a1400" style="font-size:15px">000000</text>
+        <text class="zalt" x="${lx+lw-8}" y="${ly+36}" text-anchor="end">TRIP <tspan id="sTrip" class="znum" fill="#3a1400" style="font-size:12px">0.0</tspan></text>
+        <text id="sAlert" class="zalt" x="${ZT.cx}" y="${ly+lh-7}" text-anchor="middle"></text>
+      </g>
+      ${zRing(ZB.cx,ZB.cy,ZB.r,'blue')}
+      ${boost}
+      ${zNeedle('sBst',ZB.cx,ZB.cy,ZB.r,3.4,16)}
+      <g id="sBstHub">${zHub(ZB.cx,ZB.cy,8)}</g>
+      ${zMini({...ZF,min:0,max:1,red0:0,red1:.2,labels:[[0,'E'],[1,'F']],icon:zIcon(ZF.cx,ZF.cy,'fuel'),id:'sFuel'})}
+      ${zMini({...ZH,min:50,max:130,red0:115,red1:130,labels:[[50,'C'],[130,'H']],icon:zIcon(ZH.cx,ZH.cy,'temp'),id:'sTmp'})}
+      <text id="sBrk" class="zwarn" x="${ZF.cx}" y="346" text-anchor="middle" fill="#c4622e">BRAKE</text>
+      <text id="sOil" class="zwarn" x="${(ZF.cx+ZH.cx)/2}" y="346" text-anchor="middle" fill="#c4622e">OIL</text>
+      <text id="sBat" class="zwarn" x="${ZH.cx}" y="346" text-anchor="middle" fill="#c4622e">BATT</text>
+    </svg>`;
+    sSpd=$('sSpd');sRpm=$('sRpm');sFuel=$('sFuel');sTmp=$('sTmp');sBst=$('sBst');sBstScale=$('sBstScale');sBstHub=$('sBstHub');
+    zGear=$('zGear');sOdo=$('sOdo');sTrip=$('sTrip');sAlert=$('sAlert');sLcd=$('sLcd');sBrk=$('sBrk');sOil=$('sOil');sBat=$('sBat');
+  }
+
+  const MODES=['digital','analog','chrome','classic','sport'];
+  if(store.get('es-meter-v')!=='3'){store.set('es-meter','sport');store.set('es-meter-v','3');}   // one-time switch to the sport cluster
+  let meter=MODES.includes(store.get('es-meter'))?store.get('es-meter'):'sport',analog=false,chrome=false,classic=false,sport=false;
   function setMeter(m){
-    meter=m;analog=m==='analog';chrome=m==='chrome';classic=m==='classic';
-    $('digi').hidden=m!=='digital';$('ana').hidden=!analog;$('trk').hidden=!chrome;$('cls').hidden=!classic;
+    meter=m;analog=m==='analog';chrome=m==='chrome';classic=m==='classic';sport=m==='sport';
+    $('digi').hidden=m!=='digital';$('ana').hidden=!analog;$('trk').hidden=!chrome;$('cls').hidden=!classic;$('sport').hidden=!sport;
     setBtn('meter','Meter',m[0].toUpperCase()+m.slice(1));store.set('es-meter',m);
   }
   const nextMeter=()=>setMeter(MODES[(MODES.indexOf(meter)+1)%MODES.length]);
@@ -725,7 +864,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     let best=num('es-best-'+id,NaN);
     if(isNaN(best)&&id==='i4')best=num('es-best',NaN);
     T.best=isNaN(best)?null:best;T.last=null;T.pb=false;
-    buildAna();buildTrk();buildCls();
+    buildAna();buildTrk();buildCls();buildSport();
     document.querySelector('.bar b').style.left=LIMIT/MAXRPM*100+'%';
     setBtn('engine','Engine',narrowQ.matches?E.short:E.name);$('dynoEng').textContent=E.name;
     store.set('es-engine',id);
@@ -1039,6 +1178,45 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
       const blink=(S.simT*12|0)%2;
       ledEls.forEach((el,i)=>el.setAttribute('fill',flash?(blink?'#ff2a2a':'#1a1e24'):(i<n?el.dataset.c:'#1a1e24')));
     }
+    if(sport){
+      vShown+=(S.v-vShown)*Math.min(1,dt*10);
+      sSpd.setAttribute('transform',`rotate(${ang(sw!==null?sw:Math.min(vShown,320)/320)} ${ZS.cx} ${ZS.cy})`);
+      sRpm.setAttribute('transform',`rotate(${ang(sw!==null?sw:Math.min(S.shown,MAXRPM)/MAXRPM)} ${ZT.cx} ${ZT.cy})`);
+      sFuel.setAttribute('transform',`rotate(${ang(fF)} ${ZF.cx} ${ZF.cy})`);
+      sTmp.setAttribute('transform',`rotate(${ang(tF)} ${ZH.cx} ${ZH.cy})`);
+      sBst.setAttribute('transform',`rotate(${ang(sw!==null?sw:(clamp(S.boost,-1,1.5)+1)/2.5)} ${ZB.cx} ${ZB.cy})`);
+      const showB=S.turbo||sw!==null;
+      sBstScale.setAttribute('opacity',showB?1:0);
+      sBst.setAttribute('opacity',showB?1:0);
+      sBstHub.setAttribute('opacity',showB?1:0);
+      sLcd.setAttribute('opacity',S.ign?1:.14);
+      if(sw!==null){setText(zGear,'8');setText(sOdo,'888888');setText(sTrip,'88.8');setText(sAlert,'CHECK');sAlert.setAttribute('opacity',1);}
+      else{
+        setText(zGear,D.active&&S.gear===0?'4':S.gear===0?'N':S.gear);
+        const n=Math.floor(S.odo);
+        setText(sOdo,n>=1e6?String(n):String(n).padStart(6,'0'));
+        setText(sTrip,S.trip.toFixed(1));
+        let alert='';
+        if(S.crank>0)alert='CRANK';
+        else if(S.overheat||S.temp>118)alert='TOO HOT';
+        else if(S.refuel)alert='REFUEL';
+        else if(S.fuel<=0)alert='NO FUEL';
+        else if(S.temp>112)alert='HOT';
+        else if(S.fuel<0.15)alert='LOW FUEL';
+        else if(rateT>0)alert=rateEl.textContent.replace(' SHIFT','');
+        else if(D.active)alert='DYNO';
+        else if(S.running&&S.shown>=LIMIT-500)alert='SHIFT';
+        else if(T.on)alert=(S.simT-T.t0).toFixed(2)+' s';
+        else if(T.pb)alert='NEW BEST';
+        else if(!S.running&&S.ign)alert='STALLED';
+        else if(S.running)alert=E.short.toUpperCase();
+        setText(sAlert,alert);
+        sAlert.setAttribute('opacity',alert==='SHIFT'&&(S.simT*8|0)%2?0.25:1);
+      }
+      const paint=(el,on)=>{el.setAttribute('fill',on?'#ff7418':'#c4622e');el.setAttribute('opacity',on?1:.8);if(on)el.setAttribute('filter','url(#zwglow)');else el.removeAttribute('filter');};
+      paint(sBrk,bulb||S.brk);paint(sOil,bulb||(S.ign&&!S.running));paint(sBat,bulb||(S.ign&&!S.running));
+    }
+    revBuzz();
     sound();
   }
 
