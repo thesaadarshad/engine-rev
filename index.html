@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Engine Sim Cluster - V5</title>
+<title>Engine Sim Cluster - V6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Saira+Condensed:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -108,16 +108,17 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
 .bbar i{position:absolute;top:0;bottom:0;left:40%;width:0;background:var(--amber)}
 .bbar i.neg{background:#4a6a8a}
 .bval{font-family:Orbitron,monospace;font-size:14px;font-variant-numeric:tabular-nums;min-width:6.5em;text-align:right}
-.tools{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:8px;align-items:stretch}
-@media (max-width:640px),(pointer:coarse){.tools{grid-template-columns:auto repeat(4,minmax(0,1fr));gap:6px}.tools .tbtn{padding:4px 3px}.tools .tbtn span{font-size:12px;letter-spacing:-.2px}.pwr{width:56px;height:56px;margin-right:4px}}
-.pwr{grid-row:span 2;align-self:center;margin-right:6px;width:62px;height:62px;border-radius:50%;border:2px solid #3a414c;background:radial-gradient(circle at 50% 35%,#2b313a,#0b0d10);color:#d6dde6;font:700 10px/1.2 Inter,sans-serif;letter-spacing:.6px;cursor:pointer;box-shadow:0 0 0 4px #0c0e11,0 0 16px var(--pc,transparent);transition:box-shadow .2s,border-color .2s}
-.pwr small{display:block;font-size:8px;color:var(--dim);font-weight:600}
+.tools{display:flex;align-items:center;gap:12px}
+.tgrid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:center}
+.pwr{flex:none;width:78px;height:78px;border-radius:50%;border:2px solid #5a6573;background:radial-gradient(circle at 50% 32%,#3a424e,#0b0d10);color:#f4f7fb;font:700 11px/1.15 Inter,sans-serif;letter-spacing:.4px;cursor:pointer;box-shadow:0 0 0 5px #0c0e11,0 8px 18px #000a,0 0 16px var(--pc,transparent);transition:box-shadow .2s,border-color .2s}
+.pwr small{display:block;font-size:8px;color:#8b97a6;font-weight:600}
 .pwr.on{--pc:#3ee08f55;border-color:var(--green)}
 .pwr.crank{--pc:#ffb02088;border-color:var(--amber)}
 .pwr:focus-visible{outline:2px solid var(--glow);outline-offset:4px}
-.tools .tbtn{min-height:46px;padding:5px 6px;display:grid;align-content:center;justify-items:center;gap:1px;font-size:13px;color:var(--lcd);overflow:hidden}
-.tools .tbtn small{font:600 10px Inter,sans-serif;color:var(--dim)}
+.tools .tbtn{min-height:32px;padding:2px 6px;border-radius:8px;display:grid;align-content:center;justify-items:center;gap:0;font-size:12px;font-weight:600;color:#8e9aab;overflow:hidden}
+.tools .tbtn small{font:600 9px Inter,sans-serif;color:#556070;letter-spacing:.3px}
 .tools .tbtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px),(pointer:coarse){.tools{gap:8px}.tgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.tools .tbtn{min-height:36px;padding:3px 2px}.tools .tbtn span{font-size:11px;letter-spacing:-.2px}.pwr{width:68px;height:68px;font-size:10px}}
 [hidden]{display:none!important}
 #ana>svg,#trk>svg,#cls>svg,#sport>svg{display:block;width:100%;height:auto;overflow:visible}
 .cnum{font:700 25px 'Saira Condensed',Inter,sans-serif;fill:#141414}
@@ -161,15 +162,19 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
 <div class="wrap">
   <div class="tools">
     <button class="pwr" id="pwr" aria-label="Engine start / stop">ENGINE<br>START<small>STOP</small></button>
+    <div class="tgrid">
     <button class="tbtn" id="engine"><small>Engine</small><span>Inline-4</span></button>
     <button class="tbtn" id="meter"><small>Meter</small><span>Sport</span></button>
     <button class="tbtn" id="turbo"><small>Turbo</small><span>Off</span></button>
+    <button class="tbtn" id="pops"><small>Pops</small><span>Off</span></button>
     <button class="tbtn" id="mode"><small>Clutch</small><span>Auto</span></button>
+    <button class="tbtn" id="box"><small>Gears</small><span>Road</span></button>
     <button class="tbtn" id="refuel"><small>Fuel</small><span>Refuel</span></button>
     <button class="tbtn" id="dynoBtn"><small>Dyno</small><span>Show</span></button>
     <button class="tbtn" id="snd"><small>Sound</small><span>On</span></button>
     <button class="tbtn" id="pedBtn"><small>Pedals</small><span>Off</span></button>
     <button class="tbtn" id="helpBtn" aria-label="Help"><small>Help</small><span>?</span></button>
+    </div>
   </div>
   <div class="cluster">
     <div class="top">
@@ -249,6 +254,8 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
           <li><kbd>R</kbd> engine start / stop</li>
           <li><kbd>G</kbd> engine type</li>
           <li><kbd>T</kbd> turbo: off / blow-off / flutter</li>
+          <li><kbd>B</kbd> pops: off / on</li>
+          <li><kbd>L</kbd> gears: road / short / tall</li>
           <li><kbd>F</kbd> refuel</li>
         </ul></div>
         <div><h3>Dash and tools</h3><ul>
@@ -266,7 +273,13 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   </div>
 <script>
 {
-  const RATIO=[0,3.6,2.2,1.5,1.15,0.92,0.75]; // N,1..6
+  const BOXES={
+    short:[0,4.10,3.08,2.40,1.92,1.58,1.32], // close steps, short overall
+    road:[0,3.60,2.20,1.50,1.15,0.92,0.75],
+    tall:[0,2.60,1.45,1.00,0.78,0.68,0.54]   // wide steps, tall overdrive
+  };
+  const BOX_ORDER=['road','short','tall'];
+  const RATIO=BOXES.road.slice();
   const K=30, ROLL=0.4, AERO=4.2e-5, BRAKE=32;
   let IDLE=850, LIMIT=7000, MAXRPM=8000, OVERREV=7600, STALL=480, PUSH=4.2, RATE=9000;
   // engine characters: sound (firing pulses per rev, sub-harmonic, lumpiness, tone) and specs
@@ -292,7 +305,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
   const S={v:0,rpm:0,shown:0,crank:0,gear:0,thr:0,gas:false,brk:false,clutchKey:false,c:0,locked:false,
-           running:false,blinkT:0,autoT:0,blipT:0,turbo:false,valve:'bov',spoolSlow:0,squeal:0,boost:0,bovArmed:false,temp:62,cut:0,shiftCut:0,manual:store.get('es-mode')==='manual',pop:0,liftArmed:false,simT:0};
+           running:false,blinkT:0,autoT:0,blipT:0,turbo:false,valve:'bov',spoolSlow:0,squeal:0,boost:0,bovArmed:false,temp:62,cut:0,shiftCut:0,manual:store.get('es-mode')==='manual',pop:0,pops:false,liftArmed:false,spin:false,simT:0};
   const num=(k,d)=>{const v=parseFloat(store.get(k));return isNaN(v)?d:v;};
   Object.assign(S,{ign:false,sweep:0,celT:0,fuel:clamp(num('es-fuel',0.75),0,1),odo:num('es-odo',0),trip:num('es-trip',0),
     overheat:false,hotWarned:false,lowFuelWarned:false,refuel:false,limH:0,matchPending:false});
@@ -303,6 +316,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   let msgT=0;
   const MAXB=1.0,heatF=()=>S.temp>115?Math.max(0.55,1-(S.temp-115)/20):1,tb=()=>(1+Math.max(0,S.boost)*0.55)*heatF();
   const torque=r=>{if(r<=0)return 0;const c=1-((r-E.peak)/E.width)**2;return r<E.peak?Math.max(E.floor,c):Math.max(0.25,c);};
+  const gripMax=()=>16.4*(0.82+0.18/(1+S.v/90)); // km/h per second the tyres will take
 
   function say(text,secs,good){msg.textContent=text;msg.classList.add('on');msg.classList.toggle('good',!!good);msgT=secs;}
   const clusterEl=document.querySelector('.cluster');
@@ -488,7 +502,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     S.matchPending=S.manual&&S.running&&d<0&&g>0&&S.v>10;
     clunk();
     if(!S.manual&&d>0)S.shiftCut=0.15;
-    if(S.rpm>4500&&d>0)S.pop=0.3;
+    if(S.pops&&S.rpm>4500&&d>0)S.pop=0.3;
   }
   function stall(){
     S.running=false;S.locked=false;S.pop=0;
@@ -497,7 +511,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   }
   // engine start/stop puts the car back to a clean state (best time is kept)
   function resetCar(){
-    Object.assign(S,{gear:0,v:0,locked:false,thr:0,boost:0,bovArmed:false,pop:0,cut:0,shiftCut:0,liftArmed:false,limT:0});
+    Object.assign(S,{gear:0,v:0,locked:false,thr:0,boost:0,bovArmed:false,pop:0,cut:0,shiftCut:0,liftArmed:false,limT:0,spin:false});
     T.on=false;T.armed=true;T.pb=false;SR.n=0;SR.sum=0;
     if(D.active){D.active=false;D.dirty=true;}
   }
@@ -711,7 +725,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
 
   // ---------- sport meter: silver bezels, orange needles, center tach ----------
   const ZS={cx:156,cy:188,r:136},ZT={cx:432,cy:176,r:154},ZB={cx:736,cy:88,r:58},ZF={cx:670,cy:252,r:50},ZH={cx:802,cy:252,r:50};
-  let sSpd,sRpm,sFuel,sTmp,sBst,sBstScale,sBstHub,zGear,sOdo,sTrip,sAlert,sLcd,sBrk,sOil,sBat;
+  let sSpd,sRpm,sFuel,sTmp,sBst,sBstScale,sBstHub,zGear,sOdo,sTrip,sAlert,sLcd,sBrk,sOil,sBat,sShift=[];
   function zRing(cx,cy,r,face){
     const [x1,y1]=pt(cx,cy,r+12,208),[x2,y2]=pt(cx,cy,r+12,332);
     return `<circle cx="${cx}" cy="${cy+3}" r="${r+14}" fill="#000" opacity=".45"/>
@@ -769,6 +783,10 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     g+=icon+zNeedle(id,cx,cy,r,3.2,16)+zHub(cx,cy,8);
     return g;
   }
+  function zShift(){
+    const y=ZT.cy-72;
+    return [-28,0,28].map((dx,i)=>`<circle id="sSh${i}" cx="${ZT.cx+dx}" cy="${y}" r="5.4" fill="#160e0c" stroke="#3a241c" stroke-width="1"/>`).join('');
+  }
   function zIcon(cx,cy,kind){
     const g=`<g transform="translate(${cx-9},${cy+12}) scale(.64)" fill="none" stroke="#ff8a3c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">`;
     return kind==='fuel'?g+`<path d="M5 20V5h8v15"/><path d="M4 20h10"/><path d="M7 8h4v3H7z"/><path d="M13 10h2l2 2v5a1.5 1.5 0 0 0 3 0v-7l-3-3"/></g>`
@@ -806,6 +824,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
       ${zRing(ZT.cx,ZT.cy,ZT.r,'black')}
       ${zTicks({...ZT,max:MAXRPM,major:1000,minor:250,red:LIMIT,fs:28,lr:40,fmt:v=>v/1000})}
       <text class="znum" x="${ZT.cx}" y="${ZT.cy-ZT.r*0.28}" text-anchor="middle" fill="#e6e6e6" style="font-size:12px;letter-spacing:.5px">RPM×1000</text>
+      ${zShift()}
       ${zNeedle('sRpm',ZT.cx,ZT.cy,ZT.r,6.6,30)}
       ${zHub(ZT.cx,ZT.cy,17)}
       <g id="sLcd" opacity="0.14">
@@ -828,6 +847,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     </svg>`;
     sSpd=$('sSpd');sRpm=$('sRpm');sFuel=$('sFuel');sTmp=$('sTmp');sBst=$('sBst');sBstScale=$('sBstScale');sBstHub=$('sBstHub');
     zGear=$('zGear');sOdo=$('sOdo');sTrip=$('sTrip');sAlert=$('sAlert');sLcd=$('sLcd');sBrk=$('sBrk');sOil=$('sOil');sBat=$('sBat');
+    sShift=[0,1,2].map(i=>$('sSh'+i));
   }
 
   const MODES=['digital','analog','chrome','classic','sport'];
@@ -848,7 +868,33 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   }
   const nextTurbo=()=>setTurbo(TMODES[(TMODES.indexOf(S.turbo?S.valve:'off')+1)%TMODES.length]);
   $('turbo').addEventListener('click',e=>{e.stopPropagation();nextTurbo();e.currentTarget.blur();});
+  if(store.get('es-turbo-v')!=='2'){store.set('es-turbo','off');store.set('es-turbo-v','2');}   // one-time return to turbo off
   setTurbo(store.get('es-turbo')==='on'?'bov':store.get('es-turbo'));
+  function setPops(on){
+    S.pops=on;if(!on)S.pop=0;
+    setBtn('pops','Pops',on?'On':'Off');
+    store.set('es-pops',on?'on':'off');
+  }
+  const togglePops=()=>setPops(!S.pops);
+  $('pops').addEventListener('click',e=>{e.stopPropagation();togglePops();e.currentTarget.blur();});
+  if(store.get('es-pops-v')!=='2'){store.set('es-pops','off');store.set('es-pops-v','2');}
+  setPops(store.get('es-pops')==='on');
+  let box='road';
+  function setBox(id,announce){
+    if(!BOXES[id])id='road';
+    const next=BOXES[id];
+    if(S.gear>0&&S.v*next[S.gear]*K>OVERREV){say('Too fast for that gearbox',1.4);return;}
+    for(let i=0;i<RATIO.length;i++)RATIO[i]=next[i];
+    box=id;
+    setBtn('box','Gears',id==='short'?'Short':id==='tall'?'Tall':'Road');
+    store.set('es-box',id);
+    if(!announce)return;
+    if(S.gear>0)clunk();
+    say((id==='short'?'Short':id==='tall'?'Tall':'Road')+' gearbox',1.3,true);
+  }
+  const nextBox=()=>setBox(BOX_ORDER[(BOX_ORDER.indexOf(box)+1)%BOX_ORDER.length],true);
+  $('box').addEventListener('click',e=>{e.stopPropagation();nextBox();e.currentTarget.blur();});
+  setBox(store.get('es-box'),false);
   $('meter').addEventListener('click',e=>{e.stopPropagation();nextMeter();e.currentTarget.blur();});
   setMeter(meter);
   let vShown=0;
@@ -993,6 +1039,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
       S.v=Math.max(0,S.v-drag*dt);
     }else if(!S.manual){
       if(S.gear===0){
+        S.spin=false;
         const target=IDLE+S.thr*(LIMIT+300-IDLE);
         S.rpm+=(target-S.rpm)*Math.min(1,dt*(want?4:2.2));
         S.v=Math.max(0,S.v-drag*dt);
@@ -1002,13 +1049,29 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
           const low=S.v*RATIO[S.gear]*K<IDLE+750,nr=S.v*RATIO[S.gear-1]*K;
           if((low&&nr<LIMIT-700)||S.v<2){S.gear--;S.autoT=0.35;S.blipT=0.14;S.limT=0;clunk();}
         }
-        const r=RATIO[S.gear],wheel=S.v*r*K,slip=IDLE+S.thr*1700,coupled=wheel>=slip;
-        S.rpm=coupled?wheel:S.rpm+(slip-S.rpm)*Math.min(1,dt*6);
-        let acc=S.thr*torque(S.rpm)*tb()*r*PUSH-drag;
-        if(coupled&&S.thr<0.05)acc-=r*S.rpm/LIMIT*1.6;
-        S.v=Math.max(0,S.v+acc*dt);
-        S.v=Math.min(S.v,(LIMIT+40)/(r*K));
-        if(coupled)S.rpm=Math.max(S.v*r*K,IDLE);
+        const r=RATIO[S.gear],wheel=S.v*r*K;
+        const drive=S.thr*torque(Math.max(S.rpm,400))*tb()*r*PUSH,g=gripMax();
+        const loose=S.thr>0.45&&drive>g*(S.spin?0.9:1);
+        if(loose){
+          S.spin=true;
+          S.v=Math.max(0,Math.min((LIMIT+40)/(r*K),S.v+(g-drag)*dt));
+          const hang=Math.min(LIMIT+60,wheel+650+(drive-g)*260);
+          S.rpm+=(hang-S.rpm)*Math.min(1,dt*5);
+          S.squeal=Math.max(S.squeal,clamp((drive-g)/5,0.45,1));
+        }else if(S.spin&&S.rpm-wheel>280){
+          S.rpm+=(wheel-S.rpm)*Math.min(1,dt*10);
+          S.v=Math.max(0,Math.min((LIMIT+40)/(r*K),S.v+(Math.min(drive,g)-drag)*dt));
+          if(S.rpm-wheel<320)S.spin=false;
+        }else{
+          S.spin=false;
+          const slip=IDLE+S.thr*1700,coupled=wheel>=slip;
+          S.rpm=coupled?wheel:S.rpm+(slip-S.rpm)*Math.min(1,dt*6);
+          let acc=S.thr*torque(S.rpm)*tb()*r*PUSH-drag;
+          if(coupled&&S.thr<0.05)acc-=r*S.rpm/LIMIT*1.6;
+          S.v=Math.max(0,S.v+acc*dt);
+          S.v=Math.min(S.v,(LIMIT+40)/(r*K));
+          if(coupled)S.rpm=Math.max(S.v*r*K,IDLE);
+        }
       }
     }else{
       const gov=S.running?clamp((IDLE+25-S.rpm)/60,0,0.6):0; // idle governor
@@ -1016,25 +1079,32 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
       const eTq=thrEff*torque(Math.max(S.rpm,600))*tb();
       const fric=S.rpm>0?0.12+S.rpm/LIMIT*0.3:0;
       if(S.gear===0||S.c>0.98){
-        S.locked=false;
+        S.locked=false;S.spin=false;
         S.rpm+=(eTq-fric)*RATE*dt;
         S.v=Math.max(0,S.v-drag*dt);
       }else{
-        const r=RATIO[S.gear],wheel=S.v*r*K;
-        if(S.locked&&S.c<0.05){
+        const r=RATIO[S.gear],wheel=S.v*r*K,g=gripMax(),drive=eTq*r*PUSH;
+        const loose=thrEff>0.45&&S.c<0.22&&drive>g*(S.spin?0.9:1);
+        if(S.locked&&S.c<0.05&&!loose){
+          S.spin=false;
           S.rpm=wheel;
-          let acc=eTq*r*PUSH-drag;
+          let acc=Math.min(drive,g)-drag;
           if(thrEff<0.05)acc-=r*Math.max(S.rpm,300)/LIMIT*(S.running?1.6:3);
           S.v=Math.max(0,S.v+acc*dt);
           S.v=Math.min(S.v,(LIMIT+40)/(r*K));
           S.rpm=S.v*r*K;
         }else{
           S.locked=false;
-          const slip=S.rpm-wheel,cTq=(1-S.c)**2*1.15*clamp(slip/200,-1,1);
-          if((1-S.c)>0.5&&slip>2200&&S.v<45&&eTq>0.5)S.squeal=Math.max(S.squeal,0.7);
-          S.rpm+=(eTq-fric-cTq)*RATE*dt;
-          S.v=Math.max(0,S.v+(cTq*r*PUSH-drag)*dt);
-          if(S.c<0.05&&Math.abs(S.rpm-S.v*r*K)<200){S.locked=true;S.rpm=S.v*r*K;}
+          const slipR=S.rpm-wheel,cTq=(1-S.c)**2*1.15*clamp(slipR/200,-1,1);
+          if((1-S.c)>0.5&&slipR>2200&&S.v<45&&eTq>0.5)S.squeal=Math.max(S.squeal,0.7);
+          const raw=cTq*r*PUSH,push=raw>g?g:raw;
+          const load=raw>g&&cTq>0?g/Math.max(r*PUSH,0.01):cTq;
+          const burning=thrEff>0.45&&S.c<0.22&&(loose||raw>g);
+          if(burning){S.spin=true;S.squeal=Math.max(S.squeal,clamp((Math.max(drive,raw)-g)/5,0.45,1));}
+          else if(S.rpm-wheel<320)S.spin=false;
+          S.rpm+=(eTq-fric-load)*RATE*dt;
+          S.v=Math.max(0,S.v+(push-drag)*dt);
+          if(!burning&&S.c<0.05&&Math.abs(S.rpm-S.v*r*K)<200){S.locked=true;S.rpm=S.v*r*K;}
         }
       }
       if(S.matchPending&&S.gear>0&&S.c<0.8){
@@ -1059,10 +1129,10 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
         msg.classList.remove('on');msgT=0;
       }
     }
-    if(S.running&&S.rpm>=LIMIT&&S.gas&&S.cut<=0){S.cut=0.07;if(Math.random()<0.35)S.pop=Math.max(S.pop,0.1);}
+    if(S.running&&S.rpm>=LIMIT&&S.gas&&S.cut<=0){S.cut=0.07;if(S.pops&&Math.random()<0.35)S.pop=Math.max(S.pop,0.1);}
     // pops on lift-off from high revs
     if(S.thr>0.6)S.liftArmed=true;
-    if(S.liftArmed&&S.thr<0.2){S.liftArmed=false;if(S.rpm>3500&&S.running)S.pop=0.4+Math.random()*0.6;}
+    if(S.liftArmed&&S.thr<0.2){S.liftArmed=false;if(S.pops&&S.rpm>3500&&S.running)S.pop=0.4+Math.random()*0.6;}
     if(!S.running)S.pop=0;
 
     // 0-100 timer
@@ -1205,14 +1275,23 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
         else if(S.fuel<0.15)alert='LOW FUEL';
         else if(rateT>0)alert=rateEl.textContent.replace(' SHIFT','');
         else if(D.active)alert='DYNO';
-        else if(S.running&&S.shown>=LIMIT-500)alert='SHIFT';
+        else if(S.running&&S.shown>=LIMIT-700)alert='SHIFT';
+        else if(S.squeal>0.4)alert='SPIN';
         else if(T.on)alert=(S.simT-T.t0).toFixed(2)+' s';
         else if(T.pb)alert='NEW BEST';
         else if(!S.running&&S.ign)alert='STALLED';
         else if(S.running)alert=E.short.toUpperCase();
         setText(sAlert,alert);
-        sAlert.setAttribute('opacity',alert==='SHIFT'&&(S.simT*8|0)%2?0.25:1);
+        sAlert.setAttribute('opacity',alert==='SHIFT'&&S.shown>=LIMIT-150&&(S.simT*8|0)%2?0.25:1);
       }
+      const late=S.running&&S.shown>=LIMIT-150,blinkOff=late&&(S.simT*11|0)%2;
+      const marks=[LIMIT-1400,LIMIT-1050,LIMIT-700],cols=['#ffb020','#ff7a18','#ff3b1a'];
+      sShift.forEach((el,i)=>{
+        const lit=bulb||(S.running&&S.shown>=marks[i]);
+        const on=lit&&!blinkOff,fill=on?(late?'#ff2a1a':cols[i]):'#160e0c';
+        el.setAttribute('fill',fill);el.setAttribute('stroke',on?fill:'#3a241c');
+        if(on)el.setAttribute('filter','url(#znglow)');else el.removeAttribute('filter');
+      });
       const paint=(el,on)=>{el.setAttribute('fill',on?'#ff7418':'#c4622e');el.setAttribute('opacity',on?1:.8);if(on)el.setAttribute('filter','url(#zwglow)');else el.removeAttribute('filter');};
       paint(sBrk,bulb||S.brk);paint(sOil,bulb||(S.ign&&!S.running));paint(sBat,bulb||(S.ign&&!S.running));
     }
@@ -1252,6 +1331,8 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     else if(e.code==='KeyM'&&!e.repeat)toggleMute();
     else if(e.code==='KeyV'&&!e.repeat)nextMeter();
     else if(e.code==='KeyT'&&!e.repeat)nextTurbo();
+    else if(e.code==='KeyB'&&!e.repeat)togglePops();
+    else if(e.code==='KeyL'&&!e.repeat)nextBox();
     else if(e.code==='KeyF'&&!e.repeat)refuel();
     else if(e.code==='KeyG'&&!e.repeat)nextEngine();
     else if(e.code==='KeyD'&&!e.repeat)toggleDyno();
