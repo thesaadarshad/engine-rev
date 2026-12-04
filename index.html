@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Engine Sim Cluster - V6</title>
+<title>Engine Sim Cluster - V7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Saira+Condensed:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,7 @@ body{margin:0;background:radial-gradient(ellipse at 50% 30%,#1a1f27,var(--bg) 70
 .trip{background:none;border:1px solid transparent;border-radius:8px;padding:4px 6px;cursor:pointer}
 .trip:hover{border-color:var(--edge)}.trip:focus-visible{outline:2px solid var(--glow)}
 @media (max-width:560px){.aux{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.msg{text-align:center;font-size:13px;font-weight:600;color:var(--red);opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:13px;font-weight:600;color:var(--red);opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .msg.on{opacity:1}
 .tbtn{min-height:32px;padding:4px 10px;border-radius:10px;border:1px solid var(--edge);background:#0c0e11;color:var(--dim);font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .tbtn:focus-visible{outline:2px solid var(--glow)}
@@ -109,7 +109,10 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
 .bbar i.neg{background:#4a6a8a}
 .bval{font-family:Orbitron,monospace;font-size:14px;font-variant-numeric:tabular-nums;min-width:6.5em;text-align:right}
 .tools{display:flex;align-items:center;gap:12px}
-.tgrid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:center}
+.tgrid{flex:1;min-width:0;display:grid;gap:6px}
+.trow{display:grid;gap:6px;align-items:center}
+.trow.rest{grid-template-columns:repeat(5,minmax(0,1fr))}
+.trow.car{grid-template-columns:repeat(6,minmax(0,1fr))}
 .pwr{flex:none;width:78px;height:78px;border-radius:50%;border:2px solid #5a6573;background:radial-gradient(circle at 50% 32%,#3a424e,#0b0d10);color:#f4f7fb;font:700 11px/1.15 Inter,sans-serif;letter-spacing:.4px;cursor:pointer;box-shadow:0 0 0 5px #0c0e11,0 8px 18px #000a,0 0 16px var(--pc,transparent);transition:box-shadow .2s,border-color .2s}
 .pwr small{display:block;font-size:8px;color:#8b97a6;font-weight:600}
 .pwr.on{--pc:#3ee08f55;border-color:var(--green)}
@@ -118,7 +121,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
 .tools .tbtn{min-height:32px;padding:2px 6px;border-radius:8px;display:grid;align-content:center;justify-items:center;gap:0;font-size:12px;font-weight:600;color:#8e9aab;overflow:hidden}
 .tools .tbtn small{font:600 9px Inter,sans-serif;color:#556070;letter-spacing:.3px}
 .tools .tbtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:640px),(pointer:coarse){.tools{gap:8px}.tgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.tools .tbtn{min-height:36px;padding:3px 2px}.tools .tbtn span{font-size:11px;letter-spacing:-.2px}.pwr{width:68px;height:68px;font-size:10px}}
+@media (max-width:640px),(pointer:coarse){.tools{gap:8px}.tgrid,.trow{gap:5px}.trow.car{grid-template-columns:repeat(3,minmax(0,1fr))}.tools .tbtn{min-height:36px;padding:3px 2px}.tools .tbtn span{font-size:11px;letter-spacing:-.2px}.pwr{width:68px;height:68px;font-size:10px}}
 [hidden]{display:none!important}
 #ana>svg,#trk>svg,#cls>svg,#sport>svg{display:block;width:100%;height:auto;overflow:visible}
 .cnum{font:700 25px 'Saira Condensed',Inter,sans-serif;fill:#141414}
@@ -152,7 +155,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
 @media (max-width:560px){
   .cluster{padding-top:88px}
   .top{grid-template-columns:minmax(0,1fr);gap:6px}
-  .msg{text-align:left;white-space:normal;height:34px;line-height:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .msg{position:static;transform:none;text-align:center;white-space:normal;height:34px;line-height:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .rate{top:28px}
   .timer{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
@@ -163,17 +166,21 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   <div class="tools">
     <button class="pwr" id="pwr" aria-label="Engine start / stop">ENGINE<br>START<small>STOP</small></button>
     <div class="tgrid">
-    <button class="tbtn" id="engine"><small>Engine</small><span>Inline-4</span></button>
+    <div class="trow rest">
     <button class="tbtn" id="meter"><small>Meter</small><span>Sport</span></button>
-    <button class="tbtn" id="turbo"><small>Turbo</small><span>Off</span></button>
-    <button class="tbtn" id="pops"><small>Pops</small><span>Off</span></button>
-    <button class="tbtn" id="mode"><small>Clutch</small><span>Auto</span></button>
-    <button class="tbtn" id="box"><small>Gears</small><span>Road</span></button>
     <button class="tbtn" id="refuel"><small>Fuel</small><span>Refuel</span></button>
     <button class="tbtn" id="dynoBtn"><small>Dyno</small><span>Show</span></button>
     <button class="tbtn" id="snd"><small>Sound</small><span>On</span></button>
-    <button class="tbtn" id="pedBtn"><small>Pedals</small><span>Off</span></button>
     <button class="tbtn" id="helpBtn" aria-label="Help"><small>Help</small><span>?</span></button>
+    </div>
+    <div class="trow car">
+    <button class="tbtn" id="engine"><small>Engine</small><span>Inline-4</span></button>
+    <button class="tbtn" id="turbo"><small>Turbo</small><span>Off</span></button>
+    <button class="tbtn" id="pops"><small>Pops</small><span>Off</span></button>
+    <button class="tbtn" id="box"><small>Gears</small><span>Road</span></button>
+    <button class="tbtn" id="mode"><small>Clutch</small><span>Auto</span></button>
+    <button class="tbtn" id="pedBtn"><small>Pedals</small><span>Off</span></button>
+    </div>
     </div>
   </div>
   <div class="cluster">
@@ -247,8 +254,8 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
           <li><kbd>W</kbd> <kbd>↑</kbd> <kbd>Space</kbd> gas</li>
           <li><kbd>S</kbd> <kbd>↓</kbd> brake</li>
           <li><kbd>Shift</kbd> <kbd>C</kbd> clutch</li>
-          <li><kbd>E</kbd> <kbd>→</kbd> shift up</li>
-          <li><kbd>Q</kbd> <kbd>←</kbd> shift down</li>
+          <li><kbd>D</kbd> <kbd>E</kbd> <kbd>→</kbd> shift up</li>
+          <li><kbd>A</kbd> <kbd>Q</kbd> <kbd>←</kbd> shift down</li>
         </ul></div>
         <div><h3>Engine and car</h3><ul>
           <li><kbd>R</kbd> engine start / stop</li>
@@ -260,7 +267,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
         </ul></div>
         <div><h3>Dash and tools</h3><ul>
           <li><kbd>V</kbd> meter style</li>
-          <li><kbd>D</kbd> dyno · <kbd>P</kbd> run a pull</li>
+          <li><kbd>Y</kbd> dyno · <kbd>P</kbd> run a pull</li>
           <li><kbd>X</kbd> reset trip</li>
           <li><kbd>M</kbd> mute</li>
           <li><kbd>?</kbd> this help</li>
@@ -307,8 +314,9 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   const S={v:0,rpm:0,shown:0,crank:0,gear:0,thr:0,gas:false,brk:false,clutchKey:false,c:0,locked:false,
            running:false,blinkT:0,autoT:0,blipT:0,turbo:false,valve:'bov',spoolSlow:0,squeal:0,boost:0,bovArmed:false,temp:62,cut:0,shiftCut:0,manual:store.get('es-mode')==='manual',pop:0,pops:false,liftArmed:false,spin:false,simT:0};
   const num=(k,d)=>{const v=parseFloat(store.get(k));return isNaN(v)?d:v;};
-  Object.assign(S,{ign:false,sweep:0,celT:0,fuel:clamp(num('es-fuel',0.75),0,1),odo:num('es-odo',0),trip:num('es-trip',0),
-    overheat:false,hotWarned:false,lowFuelWarned:false,refuel:false,limH:0,matchPending:false});
+  Object.assign(S,{ign:false,sweep:0,fuel:clamp(num('es-fuel',0.75),0,1),odo:num('es-odo',0),trip:num('es-trip',0),
+    overheat:false,hotWarned:false,lowFuelWarned:false,refuel:false,limH:0,matchPending:false,
+    mis:0,misT:0,lugT:0,celHot:false,celFuel:false,celKnock:false,celSeen:{}});
   const T={armed:true,on:false,t0:0,last:null,pb:false,best:null};
   const D={active:false,pts:[],ghost:null,label:'',ghostLabel:'',next:0,dirty:true};   // dyno
   const SR={n:0,sum:0};                                                                  // shift ratings for this run
@@ -376,7 +384,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
           while(ang>=base+target){
             const g=p.gains[idx%p.gains.length];
             if(p.fire){let a=amp0*g*(1+(rnd()-0.5)*2*jf);if(rnd()<misP)a*=0.08;env+=a;ienv+=load;}
-            else if(p.crank)env+=0.22*g;                     // compression thumps while cranking
+            else if(p.crank)env+=0.07*g;                     // soft compression under the starter
             else env+=0.025;                                 // engine turning without firing
             idx++;
             if(idx>=cyl){idx=0;base+=720;}
@@ -399,7 +407,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     return {p,render};
   }
 
-  let ac=null,o3,w3,vol,noise,stO,stG,gwO,gwG,sqF,sqG,muted=false,dspPost=()=>{},engSent=null;
+  let ac=null,o3,w3,vol,noise,stF,stG,gwO,gwG,sqF,sqG,muted=false,dspPost=()=>{},engSent=null;
   function startDSP(){
     const useSP=()=>{
       const d=makeDSP(ac.sampleRate),sp=ac.createScriptProcessor(1024,1,1);
@@ -430,9 +438,9 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     startDSP();                                            // firing-pulse engine (exhaust + intake)
     o3=ac.createOscillator();o3.type='sine';w3=ac.createGain();w3.gain.value=0;   // turbo whistle
     o3.connect(w3);w3.connect(ac.destination);o3.start();
-    stO=ac.createOscillator();stO.type='sawtooth';                                // starter motor
-    const stF=ac.createBiquadFilter();stF.type='bandpass';stF.frequency.value=420;stF.Q.value=1.2;
-    stG=ac.createGain();stG.gain.value=0;stO.connect(stF);stF.connect(stG);stG.connect(ac.destination);stO.start();
+    const stS=ac.createBufferSource();stS.buffer=noise;stS.loop=true;            // starter grind
+    stF=ac.createBiquadFilter();stF.type='bandpass';stF.frequency.value=280;stF.Q.value=0.8;
+    stG=ac.createGain();stG.gain.value=0;stS.connect(stF);stF.connect(stG);stG.connect(ac.destination);stS.start();
     gwO=ac.createOscillator();gwO.type='triangle';gwG=ac.createGain();gwG.gain.value=0;   // gear whine
     gwO.connect(gwG);gwG.connect(ac.destination);gwO.start();
     const sqS=ac.createBufferSource();sqS.buffer=noise;sqS.loop=true;                    // tyre squeal
@@ -464,9 +472,11 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     if(engSent!==E){dspPost(E.dsp);engSent=E;}
     dspPost({rpm:S.rpm,load:S.running?Math.max(S.thr,S.blipT>0?0.75:0):0,boost:S.boost,fire:S.running&&S.cut<=0?1:0,crank:S.crank>0?1:0,vol:1});
     vol.gain.setTargetAtTime(muted?0:0.6,t,0.04);
-    // starter motor whine while cranking
-    stO.frequency.setTargetAtTime(S.crank>0?120+S.crank*110+Math.sin(S.simT*45)*8:90,t,0.03);
-    stG.gain.setTargetAtTime(!muted&&S.crank>0?0.045:0,t,0.03);
+    // starter: a grind, with a thump each time a cylinder comes up on compression
+    const cranking=S.crank>0,turn=Math.max(S.rpm,180)/60*(E.cyl/2);
+    const phase=(S.simT*turn)%1,kick=phase<0.28?Math.sin(phase/0.28*Math.PI):0;
+    stF.frequency.setTargetAtTime(250+(cranking?1-S.crank/1.05:0)*50,t,0.05);
+    stG.gain.setTargetAtTime(!muted&&cranking?0.16*(0.28+0.72*kick):0,t,0.008);
     // gear whine: follows the gearbox, louder in low gears and on throttle
     const inGear=S.running&&S.gear>0&&S.v>3&&(!S.manual||S.c<0.5);
     gwO.frequency.setTargetAtTime(Math.max(40,S.v*RATIO[Math.max(1,S.gear)]*K/60*19),t,0.03);
@@ -516,9 +526,9 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     if(D.active){D.active=false;D.dirty=true;}
   }
   function crankNow(){
-    S.crank=0.75;
-    for(let i=0;i<8;i++)burst(110+(i%2)*25,0.08,0.38,2,i*0.09); // starter motor
-    say('Cranking…',0.8);
+    S.crank=1.05;
+    burst(140,0.07,0.22,0.7);burst(480,0.045,0.1,1.1,0.015); // bendix engages
+    say('Cranking…',1.1);
   }
   function start(){
     if(S.running||S.crank>0||S.sweep>0)return;
@@ -526,12 +536,34 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     if(S.fuel<0.01){say('Out of fuel — press F to refuel',2);return;}
     resetCar();S.refuel=false;
     if(S.ign){crankNow();return;}           // ignition already on (after a stall): crank straight away
-    S.ign=true;S.sweep=1.0;S.celT=0;        // ignition on: bulb check + needle sweep, then crank
+    S.ign=true;S.sweep=1.0;                 // ignition on: bulb check + needle sweep, then crank
     blip(1320,0.08,0.05,'sine');
     say('Ignition on',1.0,true);
   }
+  function clearCel(){
+    S.mis=0;S.misT=0;S.lugT=0;S.celHot=false;S.celFuel=false;S.celKnock=false;S.celSeen={};
+  }
+  function celNote(kind,text){if(S.celSeen[kind])return;S.celSeen[kind]=1;say('Check engine — '+text,2.2);}
+  // misfire on the limiter, knock in too tall a gear, plus the coolant and fuel sensors
+  function watchCel(dt){
+    if(S.ign&&S.fuel<0.04)S.celFuel=true;
+    if(S.ign&&(S.temp>118||S.overheat))S.celHot=true;
+    if(!S.running){if(S.mis===2)S.mis=1;S.misT=Math.max(0,S.misT-dt);S.lugT=Math.max(0,S.lugT-dt);return;}
+    if(S.fuel<0.04)celNote('fuel','fuel system');
+    if(S.temp>118)celNote('hot','coolant sensor');
+    const unloaded=S.gear===0||(S.manual&&S.c>0.8);
+    const onLim=S.limH>0.72||(unloaded&&S.gas&&S.rpm>LIMIT-1500);
+    if(onLim)S.misT=Math.min(6,S.misT+dt);else S.misT=Math.max(0,S.misT-dt*0.8);
+    const wheel=S.gear>0?S.v*RATIO[S.gear]*K:1e9;
+    const lug=S.gear>=4&&S.thr>0.7&&wheel<2000&&S.v>8&&(!S.manual||S.c<0.4);
+    if(lug)S.lugT=Math.min(6,S.lugT+dt);else S.lugT=Math.max(0,S.lugT-dt);
+    if(S.lugT>1.8){S.celKnock=true;celNote('knock','knock sensor');}
+    if(S.misT>3)celNote('misfire','misfire');
+    if((onLim&&S.misT>3)||S.fuel<0.04)S.mis=2;else if(S.mis===2)S.mis=1;
+  }
   function stop(){
     S.running=false;S.crank=0;S.sweep=0;S.ign=false;
+    clearCel();
     resetCar();
     blip(70,0.3,0.25,'sine');
     say('Engine off — press R or START',Infinity);
@@ -725,7 +757,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
 
   // ---------- sport meter: silver bezels, orange needles, center tach ----------
   const ZS={cx:156,cy:188,r:136},ZT={cx:432,cy:176,r:154},ZB={cx:736,cy:88,r:58},ZF={cx:670,cy:252,r:50},ZH={cx:802,cy:252,r:50};
-  let sSpd,sRpm,sFuel,sTmp,sBst,sBstScale,sBstHub,zGear,sOdo,sTrip,sAlert,sLcd,sBrk,sOil,sBat,sShift=[];
+  let sSpd,sRpm,sFuel,sTmp,sBst,sBstScale,sBstHub,zGear,sOdo,sTrip,sAlert,sLcd,sBrk,sOil,sBat,sShift=[],zBlL,zBlR;
   function zRing(cx,cy,r,face){
     const [x1,y1]=pt(cx,cy,r+12,208),[x2,y2]=pt(cx,cy,r+12,332);
     return `<circle cx="${cx}" cy="${cy+3}" r="${r+14}" fill="#000" opacity=".45"/>
@@ -783,6 +815,10 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     g+=icon+zNeedle(id,cx,cy,r,3.2,16)+zHub(cx,cy,8);
     return g;
   }
+  function zBlink(id,cx,cy,d){
+    const X=v=>cx+d*v;
+    return `<polygon id="${id}" points="${X(14)},${cy} ${X(2)},${cy-10} ${X(2)},${cy-4} ${X(-14)},${cy-4} ${X(-14)},${cy+4} ${X(2)},${cy+4} ${X(2)},${cy+10}" fill="#163222"/>`;
+  }
   function zShift(){
     const y=ZT.cy-72;
     return [-28,0,28].map((dx,i)=>`<circle id="sSh${i}" cx="${ZT.cx+dx}" cy="${y}" r="5.4" fill="#160e0c" stroke="#3a241c" stroke-width="1"/>`).join('');
@@ -810,6 +846,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
         <linearGradient id="zpod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14181e"/><stop offset=".22" stop-color="#070809"/><stop offset="1" stop-color="#070809"/></linearGradient>
         <filter id="znglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         <filter id="zwglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="zblink" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
       <path fill="url(#zpod)" d="${brow} L 880 346 C 880 362 862 368 842 368 L 38 368 C 18 368 0 362 0 346 Z"/>
       <path d="${brow}" fill="none" stroke="#050608" stroke-width="9" stroke-linecap="round"/>
@@ -841,6 +878,8 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
       <g id="sBstHub">${zHub(ZB.cx,ZB.cy,8)}</g>
       ${zMini({...ZF,min:0,max:1,red0:0,red1:.2,labels:[[0,'E'],[1,'F']],icon:zIcon(ZF.cx,ZF.cy,'fuel'),id:'sFuel'})}
       ${zMini({...ZH,min:50,max:130,red0:115,red1:130,labels:[[50,'C'],[130,'H']],icon:zIcon(ZH.cx,ZH.cy,'temp'),id:'sTmp'})}
+      ${zBlink('zBlL',293,37,-1)}
+      ${zBlink('zBlR',571,37,1)}
       <text id="sBrk" class="zwarn" x="${ZF.cx}" y="346" text-anchor="middle" fill="#c4622e">BRAKE</text>
       <text id="sOil" class="zwarn" x="${(ZF.cx+ZH.cx)/2}" y="346" text-anchor="middle" fill="#c4622e">OIL</text>
       <text id="sBat" class="zwarn" x="${ZH.cx}" y="346" text-anchor="middle" fill="#c4622e">BATT</text>
@@ -848,9 +887,10 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     sSpd=$('sSpd');sRpm=$('sRpm');sFuel=$('sFuel');sTmp=$('sTmp');sBst=$('sBst');sBstScale=$('sBstScale');sBstHub=$('sBstHub');
     zGear=$('zGear');sOdo=$('sOdo');sTrip=$('sTrip');sAlert=$('sAlert');sLcd=$('sLcd');sBrk=$('sBrk');sOil=$('sOil');sBat=$('sBat');
     sShift=[0,1,2].map(i=>$('sSh'+i));
+    zBlL=$('zBlL');zBlR=$('zBlR');
   }
 
-  const MODES=['digital','analog','chrome','classic','sport'];
+  const MODES=['analog','chrome','classic','sport'];
   if(store.get('es-meter-v')!=='3'){store.set('es-meter','sport');store.set('es-meter-v','3');}   // one-time switch to the sport cluster
   let meter=MODES.includes(store.get('es-meter'))?store.get('es-meter'):'sport',analog=false,chrome=false,classic=false,sport=false;
   function setMeter(m){
@@ -1021,7 +1061,6 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     if(S.refuel){S.fuel=Math.min(1,S.fuel+dt*0.5);if(S.fuel>=1){S.refuel=false;say('Tank full',1.4,true);}}
     // odometer and trip
     S.odo+=S.v*dt/3600;S.trip+=S.v*dt/3600;
-    if(S.running)S.celT-=dt;
     // ignition sweep, then crank
     if(S.sweep>0){S.sweep-=dt;if(S.sweep<=0)crankNow();}
     // shift-rating inputs
@@ -1125,7 +1164,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
       S.crank-=dt;
       S.rpm+=(260+Math.sin(S.simT*40)*40-S.rpm)*Math.min(1,dt*12);
       if(S.crank<=0){
-        S.running=true;S.rpm=1250;S.locked=false;S.celT=1.6; // catches with a small flare, idle settles
+        S.running=true;S.rpm=1250;S.locked=false; // catches with a small flare, idle settles
         msg.classList.remove('on');msgT=0;
       }
     }
@@ -1134,6 +1173,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     if(S.thr>0.6)S.liftArmed=true;
     if(S.liftArmed&&S.thr<0.2){S.liftArmed=false;if(S.pops&&S.rpm>3500&&S.running)S.pop=0.4+Math.random()*0.6;}
     if(!S.running)S.pop=0;
+    watchCel(dt);
 
     // 0-100 timer
     if(S.v<0.3){if(T.on)T.on=false;T.armed=true;}
@@ -1173,7 +1213,17 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     const blinkSlow=(S.simT*3|0)%2;
     brkLamp.classList.toggle('on',bulb||S.brk);
     cltLamp.classList.toggle('on',bulb||(S.manual&&S.c>0.5));
-    lampEl.cel.classList.toggle('on',bulb||(S.ign&&(S.celT>0||S.overheat||!S.running)));
+    const celFault=S.mis>0||S.celHot||S.celFuel||S.celKnock;
+    const celFlash=S.mis===2&&((S.simT*2|0)%2)===0;
+    lampEl.cel.classList.toggle('on',bulb||(S.ign&&celFault&&!celFlash));
+    if(celFault){
+      const why=[];
+      if(S.mis)why.push('misfire');
+      if(S.celKnock)why.push('knock');
+      if(S.celHot)why.push('coolant');
+      if(S.celFuel)why.push('fuel system');
+      lampEl.cel.title='Check engine: '+why.join(', ');
+    }else lampEl.cel.title='Check engine';
     lampEl.oil.classList.toggle('on',bulb||(S.ign&&!S.running));
     lampEl.bat.classList.toggle('on',bulb||(S.ign&&!S.running));
     lampEl.tmp.classList.toggle('on',bulb||S.temp>118||(S.temp>112&&blinkSlow));
@@ -1222,7 +1272,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     // indicators blink (with relay tick) while braking, ignition on
     S.blinkT=S.brk&&S.ign?S.blinkT+dt:0;
     const blinkOn=S.brk&&S.ign&&(S.blinkT%0.66)<0.33;
-    if(blinkOn!==lastBlink){lastBlink=blinkOn;if(classic)blip(blinkOn?2300:1750,0.012,0.06,'square');}
+    if(blinkOn!==lastBlink){lastBlink=blinkOn;if(classic||sport)blip(blinkOn?2300:1750,0.012,0.06,'square');}
     if(classic){
       for(const el of [blL,blR]){el.setAttribute('fill',blinkOn?'#3cf08a':'#163222');el.setAttribute('filter',blinkOn?'url(#cglow)':'');}
       vShown+=(S.v-vShown)*Math.min(1,dt*10);
@@ -1272,6 +1322,8 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
         else if(S.refuel)alert='REFUEL';
         else if(S.fuel<=0)alert='NO FUEL';
         else if(S.temp>112)alert='HOT';
+        else if(S.lugT>1.8)alert='KNOCK';
+        else if(S.mis===2)alert='MISFIRE';
         else if(S.fuel<0.15)alert='LOW FUEL';
         else if(rateT>0)alert=rateEl.textContent.replace(' SHIFT','');
         else if(D.active)alert='DYNO';
@@ -1280,9 +1332,11 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
         else if(T.on)alert=(S.simT-T.t0).toFixed(2)+' s';
         else if(T.pb)alert='NEW BEST';
         else if(!S.running&&S.ign)alert='STALLED';
-        else if(S.running)alert=E.short.toUpperCase();
+        else if(S.running)alert=(S.mis||S.celHot||S.celFuel||S.celKnock)?'CEL':E.short.toUpperCase();
         setText(sAlert,alert);
-        sAlert.setAttribute('opacity',alert==='SHIFT'&&S.shown>=LIMIT-150&&(S.simT*8|0)%2?0.25:1);
+        const lateShift=alert==='SHIFT'&&S.shown>=LIMIT-150&&(S.simT*8|0)%2;
+        const celBlink=(alert==='MISFIRE'||alert==='KNOCK')&&(S.simT*2|0)%2===0;
+        sAlert.setAttribute('opacity',lateShift||celBlink?0.25:1);
       }
       const late=S.running&&S.shown>=LIMIT-150,blinkOff=late&&(S.simT*11|0)%2;
       const marks=[LIMIT-1400,LIMIT-1050,LIMIT-700],cols=['#ffb020','#ff7a18','#ff3b1a'];
@@ -1294,6 +1348,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
       });
       const paint=(el,on)=>{el.setAttribute('fill',on?'#ff7418':'#c4622e');el.setAttribute('opacity',on?1:.8);if(on)el.setAttribute('filter','url(#zwglow)');else el.removeAttribute('filter');};
       paint(sBrk,bulb||S.brk);paint(sOil,bulb||(S.ign&&!S.running));paint(sBat,bulb||(S.ign&&!S.running));
+      for(const el of [zBlL,zBlR]){el.setAttribute('fill',blinkOn?'#3cf08a':'#163222');if(blinkOn)el.setAttribute('filter','url(#zblink)');else el.removeAttribute('filter');}
     }
     revBuzz();
     sound();
@@ -1309,7 +1364,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   requestAnimationFrame(loop);
 
   const GAS=['KeyW','ArrowUp','Space'],BRK=['KeyS','ArrowDown'],CLT=['ShiftLeft','ShiftRight','KeyC'],
-        UP=['KeyE','ArrowRight'],DOWN=['KeyQ','ArrowLeft'];
+        UP=['KeyD','ArrowRight'],DOWN=['KeyA','ArrowLeft'];
   const helpEl=$('help');
   function toggleHelp(show){
     helpEl.hidden=show===undefined?!helpEl.hidden:!show;
@@ -1335,7 +1390,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
     else if(e.code==='KeyL'&&!e.repeat)nextBox();
     else if(e.code==='KeyF'&&!e.repeat)refuel();
     else if(e.code==='KeyG'&&!e.repeat)nextEngine();
-    else if(e.code==='KeyD'&&!e.repeat)toggleDyno();
+    else if(e.code==='KeyY'&&!e.repeat)toggleDyno();
     else if(e.code==='KeyP'&&!e.repeat)startDyno();
     else if(e.code==='KeyX'&&!e.repeat)resetTrip();
   });
@@ -1376,7 +1431,7 @@ kbd{font:600 12px Inter,sans-serif;color:var(--lcd);background:#1c2128;border:1p
   const sndBtn=$('snd');
   function toggleMute(){muted=!muted;setBtn('snd','Sound',muted?'Off':'On');}
   sndBtn.addEventListener('click',e=>{e.stopPropagation();initAudio();toggleMute();sndBtn.blur();});
-  $('mode').addEventListener('click',e=>{e.stopPropagation();setMode(!S.manual);e.currentTarget.blur();});
+  $('mode').addEventListener('click',e=>{e.stopPropagation();setMode(!S.manual);setPedals(true);e.currentTarget.blur();});
   document.body.addEventListener('pointerdown',()=>{initAudio();document.body.focus({preventScroll:true});});
   setMode(S.manual);
   say('Press R or START to start the engine',Infinity);
